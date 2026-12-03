@@ -25,6 +25,16 @@
     .hand { position:absolute; left:50%; bottom:50%; width:2px; border-radius:2px; transform-origin:50% 100%; background:#f2f0e5; box-shadow:0 0 3px #111; }
     .hour { height:24%; transform:translateX(-50%) rotate(0deg); } .minute { height:34%; transform:translateX(-50%) rotate(0deg); } .second { height:39%; width:1px; background:#d2a08a; transform:translateX(-50%) rotate(0deg); }
     .hub { position:absolute; width:7px; height:7px; left:50%; top:50%; transform:translate(-50%,-50%); background:#f2f0e5; border-radius:50%; }
+    .notebook-toggle { position:absolute; z-index:6; left:clamp(20px,4vw,62px); bottom:clamp(20px,4vw,62px); width:42px; height:42px; border:1px solid rgba(245,244,232,.6); border-radius:50%; background:rgba(13,15,15,.22); color:#f2f0e5; font-size:25px; line-height:1; cursor:pointer; backdrop-filter:blur(4px); }
+    .notebook { position:absolute; z-index:5; left:clamp(20px,4vw,62px); bottom:clamp(20px,4vw,62px); width:min(360px,calc(100% - 40px)); padding:20px; border:1px solid rgba(245,244,232,.45); border-radius:18px; background:rgba(13,15,15,.72); box-shadow:0 18px 50px rgba(0,0,0,.35); backdrop-filter:blur(14px); opacity:0; transform:translateY(18px) scale(.96); pointer-events:none; transition:.28s ease; }
+    .notebook.open { opacity:1; transform:none; pointer-events:auto; }
+    .notebook h2 { margin:0 0 14px; color:#f2f0e5; font:400 23px/1 Georgia,serif; }
+    .notebook label { display:block; margin:12px 0 6px; color:rgba(245,244,232,.7); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+    .notebook textarea { width:100%; min-height:58px; resize:vertical; border:1px solid rgba(245,244,232,.22); border-radius:10px; padding:10px; background:rgba(255,255,255,.07); color:#f2f0e5; font:14px/1.4 system-ui,sans-serif; outline:none; }
+    .notebook textarea:focus { border-color:rgba(245,244,232,.72); }
+    .notebook-save { margin-top:12px; border:1px solid rgba(245,244,232,.45); border-radius:999px; padding:9px 14px; background:rgba(245,244,232,.12); color:#f2f0e5; cursor:pointer; }
+    .saved { margin:14px 0 0; max-height:120px; overflow:auto; color:rgba(245,244,232,.76); font-size:13px; line-height:1.45; }
+    .saved div { padding:7px 0; border-top:1px solid rgba(245,244,232,.12); }
     @media (max-width:620px) { .mirror { padding:10px; } .frame { height:calc(100vh - 20px); } .clock { top:18px; right:18px; } }
   </style>
 </head>
@@ -32,12 +42,20 @@
   <main class="mirror" aria-label="Mirror"><section class="frame">
     <video id="camera" autoplay playsinline muted></video><div class="fallback"></div>
     <div class="clock" aria-label="Analog clock"><div class="tick"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hand hour" id="hour"></div><div class="hand minute" id="minute"></div><div class="hand second" id="second"></div><div class="hub"></div></div>
+    <button class="notebook-toggle" id="toggle" aria-label="Open goals and affirmations">＋</button>
+    <section class="notebook" id="notebook" aria-label="Goals and affirmations"><h2>Intentions</h2><label for="goal">Goal</label><textarea id="goal" placeholder="What are you moving toward?"></textarea><label for="affirmation">Affirmation</label><textarea id="affirmation" placeholder="What do you want to remember?"></textarea><button class="notebook-save" id="save">Save intention</button><div class="saved" id="saved"></div></section>
   </section></main>
   <script>
     const video = document.querySelector('#camera');
     async function startMirror() { try { const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false}); video.srcObject = stream; video.classList.add('active'); } catch (_) {} }
     function tick() { const now = new Date(); const s = now.getSeconds()+now.getMilliseconds()/1000; const m = now.getMinutes()+s/60; const h = (now.getHours()%12)+m/60; document.querySelector('#second').style.transform=`translateX(-50%) rotate(${s*6}deg)`; document.querySelector('#minute').style.transform=`translateX(-50%) rotate(${m*6}deg)`; document.querySelector('#hour').style.transform=`translateX(-50%) rotate(${h*30}deg)`; }
-    startMirror(); tick(); setInterval(tick, 250); document.body.addEventListener('click', () => { if (!video.classList.contains('active')) startMirror(); }, {passive:true});
+    const notebook = document.querySelector('#notebook'), toggle = document.querySelector('#toggle'), saved = document.querySelector('#saved');
+    const goal = document.querySelector('#goal'), affirmation = document.querySelector('#affirmation');
+    const entries = JSON.parse(localStorage.getItem('mirror-intentions') || '[]');
+    function renderSaved() { saved.innerHTML = entries.map(e => `<div><strong>${e.goal ? 'Goal: ' : ''}</strong>${e.goal || ''}${e.goal && e.affirmation ? '<br>' : ''}<strong>${e.affirmation ? 'Affirmation: ' : ''}</strong>${e.affirmation || ''}</div>`).join(''); }
+    toggle.addEventListener('click', () => { notebook.classList.toggle('open'); toggle.textContent = notebook.classList.contains('open') ? '×' : '＋'; });
+    document.querySelector('#save').addEventListener('click', () => { const g=goal.value.trim(), a=affirmation.value.trim(); if (!g && !a) return; entries.unshift({goal:g,affirmation:a}); localStorage.setItem('mirror-intentions', JSON.stringify(entries.slice(0,20))); goal.value=''; affirmation.value=''; renderSaved(); });
+    renderSaved(); startMirror(); tick(); setInterval(tick, 250); document.body.addEventListener('click', () => { if (!video.classList.contains('active')) startMirror(); }, {passive:true});
   </script>
 </body>
 </html>
