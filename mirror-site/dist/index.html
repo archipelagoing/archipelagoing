@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070809" />
+  <title>Mirror</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; min-height:100%; background:#070809; }
+    body { min-height:100vh; overflow:hidden; font-family:system-ui,sans-serif; }
+    .mirror { min-height:100vh; padding:clamp(12px,2.5vw,34px); display:grid; place-items:center; background:radial-gradient(circle at 50% 40%, #1b2020, #08090a 70%); }
+    .frame { width:100%; height:calc(100vh - clamp(24px,5vw,68px)); max-width:1500px; position:relative; overflow:hidden; border:clamp(10px,1.5vw,22px) solid #4e504d; border-radius:clamp(18px,2.6vw,38px); background:#16191a; box-shadow:0 0 0 2px #a5a69f, 0 0 0 7px #292b2a, inset 0 0 0 3px #d0d0c8, 0 28px 90px rgba(0,0,0,.7); }
+    .frame::after { content:""; pointer-events:none; position:absolute; inset:0; z-index:3; background:linear-gradient(118deg,rgba(255,255,255,.18),transparent 18%,transparent 66%,rgba(255,255,255,.035)); mix-blend-mode:screen; }
+    video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); opacity:0; transition:opacity .8s ease; filter:saturate(.8) contrast(.92) brightness(.78); }
+    video.active { opacity:1; }
+    .fallback { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 35%,rgba(204,220,215,.24),transparent 36%),linear-gradient(135deg,#222827,#0d1011 58%,#171a19); opacity:1; transition:opacity .8s ease; }
+    video.active + .fallback { opacity:.18; }
+    .clock { position:absolute; z-index:4; top:clamp(20px,4vw,62px); right:clamp(20px,4vw,62px); width:clamp(98px,13vw,168px); aspect-ratio:1; border:2px solid rgba(245,244,232,.8); border-radius:50%; background:rgba(13,15,15,.08); box-shadow:0 0 0 5px rgba(0,0,0,.08), inset 0 0 22px rgba(0,0,0,.28), 0 8px 30px rgba(0,0,0,.25); backdrop-filter:blur(3px); }
+    .clock::before { content:""; position:absolute; inset:8%; border:1px solid rgba(245,244,232,.28); border-radius:50%; }
+    .tick { position:absolute; inset:6px; }
+    .tick i { position:absolute; left:50%; top:0; width:1px; height:7px; background:rgba(245,244,232,.8); transform-origin:50% calc((clamp(98px,13vw,168px) - 12px)/2); }
+    .tick i:nth-child(2){transform:rotate(30deg)} .tick i:nth-child(3){transform:rotate(60deg)} .tick i:nth-child(4){transform:rotate(90deg)} .tick i:nth-child(5){transform:rotate(120deg)} .tick i:nth-child(6){transform:rotate(150deg)} .tick i:nth-child(7){transform:rotate(180deg)} .tick i:nth-child(8){transform:rotate(210deg)} .tick i:nth-child(9){transform:rotate(240deg)} .tick i:nth-child(10){transform:rotate(270deg)} .tick i:nth-child(11){transform:rotate(300deg)} .tick i:nth-child(12){transform:rotate(330deg)}
+    .hand { position:absolute; left:50%; bottom:50%; width:2px; border-radius:2px; transform-origin:50% 100%; background:#f2f0e5; box-shadow:0 0 3px #111; }
+    .hour { height:24%; transform:translateX(-50%) rotate(0deg); } .minute { height:34%; transform:translateX(-50%) rotate(0deg); } .second { height:39%; width:1px; background:#d2a08a; transform:translateX(-50%) rotate(0deg); }
+    .hub { position:absolute; width:7px; height:7px; left:50%; top:50%; transform:translate(-50%,-50%); background:#f2f0e5; border-radius:50%; }
+    @media (max-width:620px) { .mirror { padding:10px; } .frame { height:calc(100vh - 20px); } .clock { top:18px; right:18px; } }
+  </style>
+</head>
+<body>
+  <main class="mirror" aria-label="Mirror"><section class="frame">
+    <video id="camera" autoplay playsinline muted></video><div class="fallback"></div>
+    <div class="clock" aria-label="Analog clock"><div class="tick"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hand hour" id="hour"></div><div class="hand minute" id="minute"></div><div class="hand second" id="second"></div><div class="hub"></div></div>
+  </section></main>
+  <script>
+    const video = document.querySelector('#camera');
+    async function startMirror() { try { const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false}); video.srcObject = stream; video.classList.add('active'); } catch (_) {} }
+    function tick() { const now = new Date(); const s = now.getSeconds()+now.getMilliseconds()/1000; const m = now.getMinutes()+s/60; const h = (now.getHours()%12)+m/60; document.querySelector('#second').style.transform=`translateX(-50%) rotate(${s*6}deg)`; document.querySelector('#minute').style.transform=`translateX(-50%) rotate(${m*6}deg)`; document.querySelector('#hour').style.transform=`translateX(-50%) rotate(${h*30}deg)`; }
+    startMirror(); tick(); setInterval(tick, 250); document.body.addEventListener('click', () => { if (!video.classList.contains('active')) startMirror(); }, {passive:true});
+  </script>
+</body>
+</html>
