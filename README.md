@@ -13,14 +13,14 @@ choose your move:
 - ✂️ [scissors](https://github.com/archipelagoing/archipelagoing/issues/new?title=RPS:+Scissors&body=click+create+%26+wait+until+round+complete)
 
 <!-- BEGIN RPS STATUS -->
-**rounds played:** 32  
-**record:** 8W · 19L · 5T  
+**rounds played:** 33  
+**record:** 9W · 19L · 5T  
 
 **move counts:**  
-🪨 Rock: 13 · 📄 Paper: 10 · ✂️ Scissors: 8  
+🪨 Rock: 14 · 📄 Paper: 10 · ✂️ Scissors: 8  
 
-**last player:** @jonathanwu777  
-**last round:** 😄 🤜🏾 vs 🫱🏻💻  → **❌ Loss** 
+**last player:** @allswellmag  
+**last round:** 😄 🤜🏾 vs ✌🏼💻  → **🏆 Win** 
 
 
 <!-- END RPS STATUS -->
